@@ -57,7 +57,7 @@ function M.open_picker()
     preview = picker_preview,
     confirm = function(picker, item)
       picker:close()
-      session.load_entry(item)
+      session.open_entry(item)
     end,
   })
 end
@@ -154,7 +154,7 @@ function M.manage_picker()
       local e = current_entry()
       if not e then return end
       close_manage()
-      session.load_entry(e)
+      session.open_entry(e)
     end,
     q = close_manage,
     ['<Esc>'] = close_manage,

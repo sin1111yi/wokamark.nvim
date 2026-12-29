@@ -129,6 +129,27 @@ function M.open_tree_if_available()
   pcall(vim.cmd, 'wincmd p') -- keep focus on the edit window
 end
 
+-- Switch to a workspace the same way the <leader>ed directory picker does:
+-- cd into the workspace, point nvim-tree at its root, return focus to the
+-- edit window. Does not source the saved mksession file (that is only for
+-- auto-restore at startup).
+function M.open_entry(entry)
+  local ok, err = pcall(vim.cmd, 'cd ' .. vim.fn.fnameescape(entry.cwd))
+  if not ok then
+    local reason = tostring(err):match('E%d+[^\n]*') or tostring(err)
+    vim.notify('Wokamark: cannot cd to ' .. entry.cwd .. ': ' .. reason, vim.log.levels.WARN)
+    return
+  end
+  local ok_api, api = pcall(require, 'nvim-tree.api')
+  if ok_api then
+    local tree = api.tree
+    tree.open({ path = entry.cwd })
+    tree.change_root(entry.cwd)
+    vim.cmd('wincmd p')
+  end
+  vim.notify('Wokamark: opened ' .. storage.display_name(entry), vim.log.levels.INFO)
+end
+
 function M.load_entry(entry, opts)
   opts = opts or {}
   -- Manual loads skip when already in this workspace (re-sourcing would

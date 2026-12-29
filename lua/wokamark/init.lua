@@ -43,6 +43,7 @@ end
 M.mark = session.mark
 M._mark_impl = session._mark_impl
 M.load_entry = session.load_entry
+M.open_entry = session.open_entry
 M.open_picker = ui.open_picker
 M.manage_picker = ui.manage_picker
 M.help = ui.help
