@@ -12,6 +12,7 @@
 
 - **自动恢复** — 打开路径哈希匹配已标记工作区（沿祖先目录逐级查找），命中即恢复
 - **自动标记** — 编辑/保存/切换 git 分支时自动记录（防抖；可关闭）
+- **工作区切换** — `:WokaMarkOpen` / `:WokaMarkManage` `<CR>` 会 cd 到工作区目录并把 nvim-tree 根切到该目录（与目录选择器行为一致）
 - **别名** — 每个工作区可设置展示别名（不影响自动生成的 session 文件名）
 - **管理界面** — lazygit 风格管理窗口，`d/r/a/i` 快捷键
 - **集成 trigger-help** — 命令速查自动注册进 trigger-help 文档浏览
@@ -23,7 +24,7 @@
 | 命令 | 说明 |
 |------|------|
 | `:WokaMarkCurrent` | 标记当前路径 |
-| `:WokaMarkOpen` | 打开选择器，选择工作区恢复 |
+| `:WokaMarkOpen` | 打开选择器，选择工作区切换 |
 | `:WokaMarkManage` | 管理界面（列表 + 快捷键） |
 | `:WokaMarkHelp` | 浮动帮助窗口（按 locale 语言） |
 
@@ -35,12 +36,22 @@
 | `r` | 重命名（设置别名） |
 | `a` | 添加（标记当前路径） |
 | `i` | 查看详情（路径/分支/时间等） |
-| `<CR>` | 恢复选中工作区 |
+| `<CR>` | 切换到选中工作区（cd + nvim-tree 根切换） |
 | `q` / `<Esc>` | 关闭管理窗口 |
 
 ---
 
 ## 行为
+
+### 切换工作区（手动打开）
+
+在 `:WokaMarkOpen` 中选择工作区，或在 `:WokaMarkManage` 中按 `<CR>`，切换方式与目录选择器一致：
+
+1. `cd` 到工作区目录
+2. 打开 nvim-tree 并把根节点切到该目录
+3. 焦点回到编辑窗口
+
+此过程**不加载**保存的 session 文件——mksession 布局只在启动时由自动恢复还原。
 
 ### 自动恢复
 
@@ -80,6 +91,10 @@ require('wokamark').setup({ auto_mark = false })  -- 关闭自动标记
 {
   'sin1111yi/wokamark.nvim',
   lazy = false, -- eager：自动恢复需要 VimEnter 钩子
+  dependencies = {
+    'sin1111yi/trigger-help.nvim', -- 可选：命令速查
+    'nvim-tree/nvim-tree.lua',     -- 工作区切换时重设 nvim-tree 根节点
+  },
   config = function()
     require('wokamark').setup({ auto_mark = true })
   end,
@@ -151,6 +166,7 @@ stdpath('state')/wokamark/sessions/    — mksession 会话文件
 ## 依赖
 
 - [snacks.nvim](https://github.com/folke/snacks.nvim) — picker（`:WokaMarkOpen`）
+- [nvim-tree.lua](https://github.com/nvim-tree/nvim-tree.lua) — 可选（工作区切换时把 nvim-tree 根切到工作区目录）
 - [trigger-help.nvim](https://github.com/sin1111yi/trigger-help.nvim) — 可选（注册速查文档）
 
 ---

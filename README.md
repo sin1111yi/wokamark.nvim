@@ -17,6 +17,8 @@ manual session-file loading.
   workspaces (walking up ancestor directories); hit → session restored
 - **Auto-mark** — editing, saving and git branch changes auto-record the
   workspace (debounced; can be disabled)
+- **Workspace switching** — `:WokaMarkOpen` / `:WokaMarkManage` `<CR>` cd
+  into the workspace and re-root nvim-tree, like the directory picker
 - **Alias** — each workspace can carry a display alias (does not touch the
   auto-generated session filename)
 - **Manage UI** — lazygit-style management window with `d/r/a/i` shortcuts
@@ -30,7 +32,7 @@ manual session-file loading.
 | Command | Description |
 |---------|-------------|
 | `:WokaMarkCurrent` | Mark the current path |
-| `:WokaMarkOpen` | Picker over marked workspaces; select to restore |
+| `:WokaMarkOpen` | Picker over marked workspaces; select to switch |
 | `:WokaMarkManage` | Manage UI (list + shortcuts) |
 | `:WokaMarkHelp` | Floating help (locale-aware) |
 
@@ -42,12 +44,24 @@ manual session-file loading.
 | `r` | Rename (set alias) |
 | `a` | Add (mark current path) |
 | `i` | Show full details (path/branch/time) |
-| `<CR>` | Restore selected workspace |
+| `<CR>` | Switch to selected workspace (cd + nvim-tree root) |
 | `q` / `<Esc>` | Close the manage window |
 
 ---
 
 ## Behavior
+
+### Switching workspaces (manual open)
+
+Selecting a workspace in `:WokaMarkOpen` or pressing `<CR>` in
+`:WokaMarkManage` switches workspace the same way a directory picker does:
+
+1. `cd` to the workspace directory
+2. open nvim-tree with the tree root changed to that directory
+3. return focus to the edit window
+
+This does not source the saved session file — the mksession layout is only
+restored by auto-restore on startup.
 
 ### Auto-restore
 
@@ -91,6 +105,10 @@ Display priority: `alias > repo > cwd`.
 {
   'sin1111yi/wokamark.nvim',
   lazy = false, -- eager: needs VimEnter hooks for auto-restore
+  dependencies = {
+    'sin1111yi/trigger-help.nvim', -- optional: command cheatsheet
+    'nvim-tree/nvim-tree.lua',     -- workspace switching re-roots the tree
+  },
   config = function()
     require('wokamark').setup({ auto_mark = true })
   end,
@@ -167,6 +185,8 @@ stdpath('state')/wokamark/sessions/    — mksession session files
 ## Dependencies
 
 - [snacks.nvim](https://github.com/folke/snacks.nvim) — picker (`:WokaMarkOpen`)
+- [nvim-tree.lua](https://github.com/nvim-tree/nvim-tree.lua) — optional
+  (workspace switching opens the tree at the workspace root)
 - [trigger-help.nvim](https://github.com/sin1111yi/trigger-help.nvim) —
   optional (registers the cheatsheet)
 
